@@ -1,14 +1,13 @@
-# arabic-sentiment-analysis
-
+# Arabic Sentiment Analysis
 
 ## 📌 Overview
-This project analyzes Arabic text and detects sentiment (positive, negative, neutral).
+A simple system that analyzes Arabic text and predicts sentiment (positive, negative, neutral).
 
 ## 🚀 Features
-- Arabic text processing
+- Arabic text sentiment detection
 - Machine Learning model (Naive Bayes)
-- TF-IDF for feature extraction
-- Hybrid system (ML + keyword detection)
+- TF-IDF text processing
+- Improved accuracy using keyword-based logic
 
 ## 🛠 Technologies
 - Python
