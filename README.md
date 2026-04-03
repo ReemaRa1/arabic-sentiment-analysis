@@ -1,5 +1,5 @@
 # arabic-sentiment-analysis
-# Arabic Sentiment Analysis
+
 
 ## 📌 Overview
 This project analyzes Arabic text and detects sentiment (positive, negative, neutral).
