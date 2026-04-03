@@ -1,94 +1,64 @@
 import pandas as pd
-import matplotlib.pyplot as plt
+import random
+import os
+import kagglehub
 from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LinearRegression
-from sklearn.metrics import mean_absolute_error
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.naive_bayes import MultinomialNB
 
-# ==============================
-# 1) قراءة البيانات
-# ==============================
-df = pd.read_csv(r"C:\Users\reema\Downloads\student_data.csv")
+# =====================
+# 1) تحميل البيانات
+# =====================
+path = kagglehub.dataset_download("mohamedelashry74/arabic-sentiment-twitter")
 
-print("📊 First 5 rows:")
-print(df.head())
+files = os.listdir(path)
+csv_file = [f for f in files if f.endswith(".csv")][0]
+file_path = os.path.join(path, csv_file)
 
-print("\n📊 Info:")
-print(df.info())
+# =====================
+# 2) قراءة عينة فقط (مهم!)
+# =====================
+df = pd.read_csv(file_path, header=None) # Read without header
+df = df.sample(10000)  # خفيفة وسريعة
 
-print("\n📊 Description:")
-print(df.describe())
+# =====================
+# 3) تجهيز البيانات
+# =====================
+df.columns = ["text", "sentiment"] # Assign column names
+df = df.dropna()
 
-# ==============================
-# 2) إنشاء عمود المتوسط
-# ==============================
-df["Average"] = df[["G1", "G2", "G3"]].mean(axis=1)
+X = df["text"]
+y = df["sentiment"]
 
-# ==============================
-# 3) أفضل وأسوأ طالب
-# ==============================
-top_student = df.loc[df["Average"].idxmax()]
-low_student = df.loc[df["Average"].idxmin()]
+# =====================
+# 4) تدريب النموذج
+# =====================
+vectorizer = TfidfVectorizer(max_features=3000)
+X_vec = vectorizer.fit_transform(X)
 
-print("\n🏆 Top Student:\n", top_student)
-print("\n📉 Lowest Student:\n", low_student)
+model = MultinomialNB()
+model.fit(X_vec, y)
 
-# ==============================
-# 4) المتوسط العام
-# ==============================
-overall_avg = df["Average"].mean()
-print("\n📌 Overall Average:", overall_avg)
+# =====================
+# 5) الردود
+# =====================
+responses = {
+    -1: ["لا تحزن 🤍", "كل شيء بيعدي"], # Negative sentiment
+    1: ["الحمدلله 🙌", "استمر 👏"],   # Positive sentiment
+    0: ["خذ الأمور بهدوء 🌿"]           # Neutral sentiment
+}
 
-# ==============================
-# 5) العلاقة بين الغياب والدرجة
-# ==============================
-correlation = df["absences"].corr(df["G3"])
-print("\n📊 Correlation (Absences vs Final Grade):", correlation)
+# =====================
+# 6) تجربة المستخدم
+# =====================
+user_input = input("اكتب شعورك: ")
 
-# متوسط الدرجات حسب الجنس
-gender_avg = df.groupby("sex")["G3"].mean()
-print("\n📊 Average by Gender:\n", gender_avg)
+user_vec = vectorizer.transform([user_input])
+prediction = model.predict(user_vec)[0]
 
-# متوسط حسب وقت الدراسة
-study_avg = df.groupby("studytime")["G3"].mean()
-print("\n📊 Average by Study Time:\n", study_avg)
+print("\n🧠 الشعور:", prediction)
 
-# ==============================
-# 6) رسم بياني
-# ==============================
-df.plot(x="absences", y="G3", kind="scatter")
-plt.title("Absences vs Final Grade")
-plt.show()
-
-# ==============================
-# 7) Machine Learning 🔥
-# الهدف: التنبؤ بالدرجة النهائية G3
-# ==============================
-
-# تحويل البيانات النصية إلى رقمية
-df_ml = df.copy()
-df_ml = pd.get_dummies(df_ml, drop_first=True)
-
-# تحديد المدخلات (Features) والمخرجات (Target)
-X = df_ml.drop("G3", axis=1)
-y = df_ml["G3"]
-
-# تقسيم البيانات
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
-
-# بناء النموذج
-model = LinearRegression()
-model.fit(X_train, y_train)
-
-# التنبؤ
-predictions = model.predict(X_test)
-
-# تقييم النموذج
-error = mean_absolute_error(y_test, predictions)
-print("\n🤖 Model Error (MAE):", error)
-
-# ==============================
-# 8) تجربة التنبؤ
-# ==============================
-print("\n🎯 Sample Predictions:")
-for i in range(5):
-    print("Predicted:", round(predictions[i], 2), "| Actual:", y_test.iloc[i])
+if prediction in responses:
+    print("💬:", random.choice(responses[prediction]))
+else:
+    print("💬 ما عندي رد مناسب")
