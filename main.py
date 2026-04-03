@@ -16,10 +16,10 @@ csv_file = [f for f in files if f.endswith(".csv")][0]
 file_path = os.path.join(path, csv_file)
 
 # =====================
-# 2) قراءة عينة فقط (مهم!)
+# 2) قراءة عينة  
 # =====================
 df = pd.read_csv(file_path, header=None) # Read without header
-df = df.sample(10000)  # خفيفة وسريعة
+df = df.sample(10000) 
 
 # =====================
 # 3) تجهيز البيانات
